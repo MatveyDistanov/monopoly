@@ -18,7 +18,7 @@
   #lobby button { width: 100%; margin-bottom: 8px; padding: 10px; font-size: 0.9rem; }
   #room-code { font-size: 2.4rem; color: #ffd700; letter-spacing: 8px; margin: 10px 0; font-weight: bold; }
   .lobby-players { text-align: left; margin: 12px 0; font-size: 0.85rem; }
-  #game { display: none; grid-template-columns: 1fr 380px; gap: 16px; max-width: 1500px; width: 100%; }
+  #game { display: none; grid-template-columns: 1fr 360px; gap: 16px; max-width: 1500px; width: 100%; }
   #board { display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr);
            gap: 3px; aspect-ratio: 1; background: #0f0f1a; padding: 6px; border-radius: 12px;
            box-shadow: 0 0 40px rgba(0,0,0,0.6); }
@@ -38,7 +38,7 @@
             align-items: center; gap: 2px; pointer-events: none; z-index: 3; }
   .token { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff;
            box-shadow: 0 0 8px currentColor; font-size: 0.55rem; display: flex; align-items: center;
-           justify-content: center; color: #000; font-weight: bold; transition: all 0.25s; }
+           justify-content: center; color: #000; font-weight: bold; transition: all 0.2s; }
   #sidebar { display: flex; flex-direction: column; gap: 12px; }
   .panel { background: #16213e; border-radius: 10px; padding: 12px; border: 1px solid #2a2a4a; }
   .panel h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #ffd700; margin-bottom: 8px; }
@@ -56,7 +56,7 @@
   button.secondary { background: #3a4a7a; }
   button.green { background: #2a9d4a; }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #log { height: 110px; overflow-y: auto; font-size: 0.7rem; line-height: 1.4; background: #0f0f1a;
+  #log { height: 120px; overflow-y: auto; font-size: 0.7rem; line-height: 1.4; background: #0f0f1a;
          border-radius: 6px; padding: 6px; font-family: monospace; }
   #log div { margin-bottom: 2px; }
   .log-event { color: #ffd700; } .log-buy { color: #7fff7f; } .log-rent { color: #ff8888; }
@@ -76,19 +76,16 @@
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
                    justify-content: center; align-items: center; z-index: 200; }
   .modal-overlay.show { display: flex; }
-  .modal { background: #16213e; border-radius: 14px; padding: 20px; max-width: 460px; width: 90%;
-           border: 2px solid #ffd700; max-height: 80vh; overflow-y: auto; }
+  .modal { background: #16213e; border-radius: 14px; padding: 20px; max-width: 420px; width: 90%;
+           border: 2px solid #ffd700; }
   .modal h3 { color: #ffd700; margin-bottom: 10px; }
   .modal p { font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; }
   .modal .btn-row { justify-content: flex-end; }
-  #my-props { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  #my-props { max-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
   .prop-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; padding: 4px 6px;
-               border-radius: 6px; background: #1f2b4a; cursor: pointer; }
-  .prop-item:hover { background: #2a3a6a; }
+               border-radius: 6px; background: #1f2b4a; }
   .prop-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
   .prop-item .prop-price { margin-left: auto; color: #ffd700; }
-  select { background: #0f0f1a; color: #eee; border: 1px solid #2a2a4a; border-radius: 6px;
-           padding: 4px; font-size: 0.75rem; }
   @media (max-width: 900px) {
     #game { grid-template-columns: 1fr; }
     #board { max-width: 95vw; margin: 0 auto; }
@@ -124,7 +121,6 @@
       <div class="btn-row">
         <button id="roll-btn">🎲 Бросить</button>
         <button id="end-btn" class="secondary" disabled>Завершить ход</button>
-        <button id="trade-btn" class="secondary">🔄 Обмен</button>
       </div>
     </div>
     <div class="panel"><h2>Моя недвижимость</h2><div id="my-props"></div></div>
@@ -139,54 +135,53 @@
 const socket = io();
 let myName = '', roomCode = '', isHost = false;
 let players = [], currentPlayer = 0, myIndex = -1;
-let diceRolled = false;
+let isMoving = false;
 
 const COLORS = { brown:'#8B4513', lightblue:'#87CEEB', pink:'#FF69B4', orange:'#FFA500',
                  red:'#FF4444', yellow:'#FFD700', green:'#2E8B57', darkblue:'#00008B' };
 const CELLS = [
   { type:'go', name:'СТАРТ', corner:true },
-  { type:'prop', name:'Королевская ул.', group:'brown', price:60, rent:[2,10,30,90,160,250] },
+  { type:'prop', name:'Королевская ул.', group:'brown', price:60, rent:[2,10,30,90,160,250], house:50 },
   { type:'event', name:'Событие' },
-  { type:'prop', name:'Малая ул.', group:'brown', price:60, rent:[4,20,60,180,320,450] },
+  { type:'prop', name:'Малая ул.', group:'brown', price:60, rent:[4,20,60,180,320,450], house:50 },
   { type:'tax', name:'Налог 200', tax:200 },
   { type:'rail', name:'Ж/Д №1', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Площадь Света', group:'lightblue', price:100, rent:[6,30,90,270,400,550] },
+  { type:'prop', name:'Площадь Света', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Надежды', group:'lightblue', price:100, rent:[6,30,90,270,400,550] },
-  { type:'prop', name:'Ул. Радости', group:'lightblue', price:120, rent:[8,40,100,300,450,600] },
+  { type:'prop', name:'Ул. Надежды', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
+  { type:'prop', name:'Ул. Радости', group:'lightblue', price:120, rent:[8,40,100,300,450,600], house:50 },
   { type:'jail', name:'ТЮРЬМА', corner:true },
-  { type:'prop', name:'Ул. Звёзд', group:'pink', price:140, rent:[10,50,150,450,625,750] },
+  { type:'prop', name:'Ул. Звёзд', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
   { type:'util', name:'Электросеть', price:150 },
-  { type:'prop', name:'Ул. Мечты', group:'pink', price:140, rent:[10,50,150,450,625,750] },
-  { type:'prop', name:'Ул. Удачи', group:'pink', price:160, rent:[12,60,180,500,700,900] },
+  { type:'prop', name:'Ул. Мечты', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
+  { type:'prop', name:'Ул. Удачи', group:'pink', price:160, rent:[12,60,180,500,700,900], house:100 },
   { type:'rail', name:'Ж/Д №2', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Ул. Огня', group:'orange', price:180, rent:[14,70,200,550,750,950] },
+  { type:'prop', name:'Ул. Огня', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Воды', group:'orange', price:180, rent:[14,70,200,550,750,950] },
-  { type:'prop', name:'Ул. Земли', group:'orange', price:200, rent:[16,80,220,600,800,1000] },
+  { type:'prop', name:'Ул. Воды', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
+  { type:'prop', name:'Ул. Земли', group:'orange', price:200, rent:[16,80,220,600,800,1000], house:100 },
   { type:'free', name:'ПАРКОВКА', corner:true },
-  { type:'prop', name:'Ул. Рассвета', group:'red', price:220, rent:[18,90,250,700,875,1050] },
+  { type:'prop', name:'Ул. Рассвета', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Заката', group:'red', price:220, rent:[18,90,250,700,875,1050] },
-  { type:'prop', name:'Ул. Богатства', group:'red', price:240, rent:[20,100,300,750,925,1100] },
+  { type:'prop', name:'Ул. Заката', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
+  { type:'prop', name:'Ул. Богатства', group:'red', price:240, rent:[20,100,300,750,925,1100], house:150 },
   { type:'rail', name:'Ж/Д №3', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Ул. Солнца', group:'yellow', price:260, rent:[22,110,330,800,975,1150] },
-  { type:'prop', name:'Ул. Луны', group:'yellow', price:260, rent:[22,110,330,800,975,1150] },
+  { type:'prop', name:'Ул. Солнца', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
+  { type:'prop', name:'Ул. Луны', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
   { type:'util', name:'Водопровод', price:150 },
-  { type:'prop', name:'Ул. Космоса', group:'yellow', price:280, rent:[24,120,360,850,1025,1200] },
+  { type:'prop', name:'Ул. Космоса', group:'yellow', price:280, rent:[24,120,360,850,1025,1200], house:150 },
   { type:'gotojail', name:'В ТЮРЬМУ', corner:true },
-  { type:'prop', name:'Ул. Гор', group:'green', price:300, rent:[26,130,390,900,1100,1275] },
-  { type:'prop', name:'Ул. Океана', group:'green', price:300, rent:[26,130,390,900,1100,1275] },
+  { type:'prop', name:'Ул. Гор', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
+  { type:'prop', name:'Ул. Океана', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Леса', group:'green', price:320, rent:[28,150,450,1000,1200,1400] },
+  { type:'prop', name:'Ул. Леса', group:'green', price:320, rent:[28,150,450,1000,1200,1400], house:200 },
   { type:'rail', name:'Ж/Д №4', price:200, rent:[25,50,100,200] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Империи', group:'darkblue', price:350, rent:[35,175,500,1100,1300,1500] },
+  { type:'prop', name:'Ул. Империи', group:'darkblue', price:350, rent:[35,175,500,1100,1300,1500], house:200 },
   { type:'tax', name:'Налог 100', tax:100 },
-  { type:'prop', name:'Ул. Короны', group:'darkblue', price:400, rent:[50,200,600,1400,1700,2000] },
+  { type:'prop', name:'Ул. Короны', group:'darkblue', price:400, rent:[50,200,600,1400,1700,2000], house:200 },
 ];
 
-// ===== ЛОББИ =====
 document.getElementById('create-btn').onclick = () => {
   myName = document.getElementById('name-input').value.trim() || 'Игрок';
   socket.emit('createRoom', myName);
@@ -225,7 +220,6 @@ socket.on('gameStarted', (pl) => {
   log('Игра началась!', 'event');
 });
 
-// ===== СИНХРОНИЗАЦИЯ =====
 socket.on('gameAction', (action) => applyAction(action));
 function sendAction(a) { socket.emit('gameAction', { code: roomCode, action: a }); }
 
@@ -237,7 +231,6 @@ async function applyAction(a) {
     await animateDice(a.d1, a.d2);
     await animateMove(p, total);
     handleCellSync(p, CELLS[p.pos]);
-    diceRolled = true;
     renderAll();
   } else if (a.type === 'buy') {
     const p = players[a.playerIdx];
@@ -251,10 +244,8 @@ async function applyAction(a) {
     renderAll();
   } else if (a.type === 'skip') {
     log(`${players[a.playerIdx].name} пропускает покупку`, 'event');
-    renderAll();
   } else if (a.type === 'endTurn') {
     currentPlayer = (currentPlayer + 1) % players.length;
-    diceRolled = false;
     renderAll();
   } else if (a.type === 'payRent') {
     const payer = players[a.playerIdx];
@@ -269,25 +260,9 @@ async function applyAction(a) {
     log(`${p.name}: ${a.text} (${a.delta > 0 ? '+' : ''}${a.delta})`, 'event');
     showBanner(a.text + ` ${a.delta > 0 ? '+' : ''}$${a.delta}`);
     renderAll();
-  } else if (a.type === 'trade') {
-    // обмен или выкуп клеток
-    const from = players[a.fromIdx];
-    const to = players[a.toIdx];
-    const cell = CELLS[a.cellIdx];
-    if (cell.owner === from.id) {
-      from.money += a.price;
-      to.money -= a.price;
-      cell.owner = to.id;
-      from.properties = from.properties.filter(i => i !== a.cellIdx);
-      to.properties.push(a.cellIdx);
-      log(`${to.name} выкупает ${cell.name} у ${from.name} за $${a.price}`, 'buy');
-      showBanner(`Сделка: ${cell.name} → ${to.name}`, 1500);
-    }
-    renderAll();
   }
 }
 
-// ===== АНИМАЦИИ =====
 async function animateDice(d1, d2) {
   const die1 = document.getElementById('die1');
   const die2 = document.getElementById('die2');
@@ -302,12 +277,14 @@ async function animateDice(d1, d2) {
 }
 
 async function animateMove(p, steps) {
+  isMoving = true;
   for (let i = 0; i < steps; i++) {
     p.pos = (p.pos + 1) % 40;
     if (p.pos === 0) { p.money += 200; log(`${p.name} +$200 за СТАРТ`, 'buy'); }
     renderTokens();
-    await new Promise(r => setTimeout(r, 110));
+    await new Promise(r => setTimeout(r, 120));
   }
+  isMoving = false;
 }
 
 function handleCellSync(p, cell) {
@@ -340,7 +317,6 @@ function handleCellSync(p, cell) {
   }
 }
 
-// ===== РЕНДЕР =====
 function buildBoard() {
   const board = document.getElementById('board');
   board.innerHTML = '';
@@ -366,7 +342,10 @@ function buildBoard() {
 }
 
 function renderTokens() {
-  for (let i = 0; i < 40; i++) { const el = document.getElementById('tokens-' + i); if (el) el.innerHTML = ''; }
+  for (let i = 0; i < 40; i++) {
+    const el = document.getElementById('tokens-' + i);
+    if (el) el.innerHTML = '';
+  }
   players.forEach((p, idx) => {
     if (p.bankrupt) return;
     const el = document.getElementById('tokens-' + p.pos);
@@ -384,7 +363,8 @@ function renderOwnership() {
   CELLS.forEach((cell, i) => {
     const el = document.getElementById('cell-' + i);
     if (!el) return;
-    const old = el.querySelector('.owner-tag'); if (old) old.remove();
+    const old = el.querySelector('.owner-tag');
+    if (old) old.remove();
     if (cell.owner !== undefined) {
       const p = players.find(pl => pl.id === cell.owner);
       if (p && !p.bankrupt) {
@@ -408,7 +388,6 @@ function renderPlayers() {
       <div class="player-info">
         <div>${p.name}${p.id === socket.id ? ' (вы)' : ''}</div>
         <div class="money">$${p.money}</div>
-        <div class="props">${p.properties.length} объектов</div>
       </div>`;
     list.appendChild(card);
   });
@@ -417,25 +396,29 @@ function renderPlayers() {
 function renderMyProps() {
   const el = document.getElementById('my-props');
   const me = players[myIndex];
-  if (!me || me.properties.length === 0) { el.innerHTML = '<div style="font-size:0.7rem;color:#888;">Пока нет</div>'; return; }
+  if (!me) { el.innerHTML = ''; return; }
+  if (me.properties.length === 0) {
+    el.innerHTML = '<div style="font-size:0.7rem;color:#888;">Пока ничего не куплено</div>';
+    return;
+  }
   el.innerHTML = me.properties.map(idx => {
     const c = CELLS[idx];
-    return `<div class="prop-item" onclick="showPropInfo(${idx})">
-      <div class="prop-color" style="background:${c.group ? COLORS[c.group] : '#888'}"></div>
-      <span>${c.name}</span>
-      <span class="prop-price">$${c.price || '—'}</span>
+    const color = c.group ? COLORS[c.group] : '#888';
+    return `<div class="prop-item">
+      <div class="prop-color" style="background:${color}"></div>
+      <div>${c.name}</div>
+      <div class="prop-price">$${c.price}</div>
     </div>`;
   }).join('');
 }
 
-window.showPropInfo = (idx) => {
-  const c = CELLS[idx];
-  const rent = c.rent ? c.rent[0] : (c.type === 'rail' ? 25 : 10);
-  showModal(c.name, `Цена: $${c.price || '—'}<br>Аренда: $${rent}<br>Группа: ${c.group || '—'}`,
-    [{ label:'Закрыть', value:'ok', cls:'secondary' }]);
-};
-
-function renderAll() { renderTokens(); renderOwnership(); renderPlayers(); renderMyProps(); updateButtons(); }
+function renderAll() {
+  renderTokens();
+  renderOwnership();
+  renderPlayers();
+  renderMyProps();
+  updateButtons();
+}
 
 function log(msg, cls='') {
   const logEl = document.getElementById('log');
@@ -447,49 +430,48 @@ function log(msg, cls='') {
 }
 
 function updateButtons() {
-  const isMyTurn = currentPlayer === myIndex;
-  document.getElementById('roll-btn').disabled = !isMyTurn || diceRolled;
-  document.getElementById('end-btn').disabled = !isMyTurn || !diceRolled;
+  const isMyTurn = currentPlayer === myIndex && !isMoving;
+  document.getElementById('roll-btn').disabled = !isMyTurn;
+  document.getElementById('end-btn').disabled = !isMyTurn;
 }
 
 document.getElementById('roll-btn').onclick = () => {
-  if (currentPlayer !== myIndex || diceRolled) return;
+  if (currentPlayer !== myIndex || isMoving) return;
   const d1 = Math.floor(Math.random()*6)+1;
   const d2 = Math.floor(Math.random()*6)+1;
   sendAction({ type:'roll', playerIdx: currentPlayer, d1, d2 });
+  document.getElementById('roll-btn').disabled = true;
+  document.getElementById('end-btn').disabled = false;
 };
 
 document.getElementById('end-btn').onclick = () => {
-  if (currentPlayer !== myIndex || !diceRolled) return;
+  if (currentPlayer !== myIndex) return;
   sendAction({ type:'endTurn', playerIdx: currentPlayer });
 };
 
-// ===== ОБМЕН / ВЫКУП =====
-document.getElementById('trade-btn').onclick = () => openTradeModal();
+function showModal(title, text, buttons) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('modal-overlay');
+    const content = document.getElementById('modal-content');
+    content.innerHTML = `<h3>${title}</h3><p>${text}</p><div class="btn-row" id="modal-btns"></div>`;
+    const btnRow = content.querySelector('#modal-btns');
+    buttons.forEach(btn => {
+      const b = document.createElement('button');
+      b.textContent = btn.label;
+      if (btn.cls) b.className = btn.cls;
+      b.onclick = () => { overlay.classList.remove('show'); resolve(btn.value); };
+      btnRow.appendChild(b);
+    });
+    overlay.classList.add('show');
+  });
+}
 
-function openTradeModal() {
-  const me = players[myIndex];
-  const others = players.filter((p, i) => i !== myIndex && !p.bankrupt);
-  if (!me || me.properties.length === 0) { showBanner('У вас нет недвижимости для обмена', 1500); return; }
-  if (others.length === 0) return;
-
-  let html = `<h3>Выкуп / обмен</h3>`;
-  html += `<p>Выберите свою клетку и игрока, которому хотите её продать:</p>`;
-  html += `<select id="trade-cell">${me.properties.map(idx => `<option value="${idx}">${CELLS[idx].name}</option>`).join('')}</select><br><br>`;
-  html += `<select id="trade-player">${others.map((p, i) => `<option value="${players.indexOf(p)}">${p.name}</option>`).join('')}</select><br><br>`;
-  html += `<input id="trade-price" type="number" placeholder="Цена" value="100" style="width:100%;padding:8px;border-radius:8px;border:1px solid #2a2a4a;background:#0f0f1a;color:#eee;margin-bottom:10px;">`;
-  html += `<div class="btn-row"><button class="green" id="trade-confirm">Продать</button><button class="secondary" id="trade-cancel">Отмена</button></div>`;
-
-  const content = document.getElementById('modal-content');
-  content.innerHTML = html;
-  document.getElementById('modal-overlay').classList.add('show');
-
-  document.getElementById('trade-cancel').onclick = () => document.getElementById('modal-overlay').classList.remove('show');
-  document.getElementById('trade-confirm').onclick = () => {
-    const cellIdx = parseInt(document.getElementById('trade-cell').value);
-    const toIdx = parseInt(document.getElementById('trade-player').value);
-    const price = parseInt(document.getElementById('trade-price').value) || 0;
-    const to = players[toIdx];
-    if (to.money < price) { showBanner('У игрока не хватает денег', 1500); return; }
-    document.getElementById('modal-overlay').classList.remove('show');
-    sendAction({ type:'trade', fromIdx: myIndex, toIdx, cellIdx,
+function showBanner(text) {
+  const b = document.getElementById('event-banner');
+  b.textContent = text;
+  b.classList.add('show');
+  setTimeout(() => b.classList.remove('show'), 1800);
+}
+</script>
+</body>
+</html>
