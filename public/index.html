@@ -16,19 +16,15 @@
   #lobby input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2a2a4a;
                  background: #0f0f1a; color: #eee; margin-bottom: 10px; font-size: 0.9rem; }
   #lobby button { width: 100%; margin-bottom: 8px; padding: 10px; font-size: 0.9rem; }
-  #room-code { font-size: 2.4rem; color: #ffd700; letter-spacing: 8px; margin: 10px 0;
-               font-weight: bold; }
+  #room-code { font-size: 2.4rem; color: #ffd700; letter-spacing: 8px; margin: 10px 0; font-weight: bold; }
   .lobby-players { text-align: left; margin: 12px 0; font-size: 0.85rem; }
-  .lobby-players div { padding: 4px 0; }
-  #game { display: none; grid-template-columns: 1fr 340px; gap: 16px; max-width: 1400px; width: 100%; }
+  #game { display: none; grid-template-columns: 1fr 380px; gap: 16px; max-width: 1500px; width: 100%; }
   #board { display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr);
            gap: 3px; aspect-ratio: 1; background: #0f0f1a; padding: 6px; border-radius: 12px;
            box-shadow: 0 0 40px rgba(0,0,0,0.6); }
   .cell { background: #16213e; border-radius: 6px; padding: 3px; font-size: 0.62rem;
           display: flex; flex-direction: column; justify-content: space-between; align-items: center;
-          text-align: center; position: relative; cursor: pointer; transition: transform 0.1s;
-          overflow: hidden; border: 1px solid #2a2a4a; }
-  .cell:hover { transform: scale(1.04); z-index: 5; box-shadow: 0 0 12px rgba(255,255,255,0.3); }
+          text-align: center; position: relative; overflow: hidden; border: 1px solid #2a2a4a; }
   .cell.corner { background: #1f1f3a; font-weight: bold; }
   .cell .name { font-weight: 600; line-height: 1.1; word-break: break-word; }
   .cell .price { font-size: 0.55rem; color: #ffd700; }
@@ -40,62 +36,62 @@
   .cell .house.hotel { background: #f00; width: 8px; }
   .tokens { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center;
             align-items: center; gap: 2px; pointer-events: none; z-index: 3; }
-  .token { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
-           box-shadow: 0 0 6px currentColor; font-size: 0.5rem; display: flex; align-items: center;
-           justify-content: center; color: #000; font-weight: bold; }
+  .token { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff;
+           box-shadow: 0 0 8px currentColor; font-size: 0.55rem; display: flex; align-items: center;
+           justify-content: center; color: #000; font-weight: bold; transition: all 0.25s; }
   #sidebar { display: flex; flex-direction: column; gap: 12px; }
   .panel { background: #16213e; border-radius: 10px; padding: 12px; border: 1px solid #2a2a4a; }
-  .panel h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #ffd700;
-              margin-bottom: 8px; }
+  .panel h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #ffd700; margin-bottom: 8px; }
   .players-list { display: flex; flex-direction: column; gap: 6px; }
   .player-card { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
                  background: #1f2b4a; border-left: 4px solid transparent; transition: all 0.2s; }
-  .player-card.active { border-left-color: #ffd700; background: #2a3a6a;
-                        box-shadow: 0 0 12px rgba(255,215,0,0.3); }
-  .player-card.bankrupt { opacity: 0.4; text-decoration: line-through; }
+  .player-card.active { border-left-color: #ffd700; background: #2a3a6a; box-shadow: 0 0 12px rgba(255,215,0,0.3); }
   .player-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
   .player-info { flex: 1; font-size: 0.75rem; }
   .player-info .money { color: #7fff7f; font-weight: bold; }
-  .player-info .props { color: #aaa; font-size: 0.65rem; }
   button { background: #e94560; color: #fff; border: none; padding: 8px 14px; border-radius: 8px;
-           cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: background 0.15s, transform 0.1s; }
+           cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: 0.15s; }
   button:hover:not(:disabled) { background: #ff5a75; transform: translateY(-1px); }
   button:disabled { opacity: 0.4; cursor: not-allowed; }
   button.secondary { background: #3a4a7a; }
-  button.secondary:hover:not(:disabled) { background: #4a5a9a; }
   button.green { background: #2a9d4a; }
-  button.green:hover:not(:disabled) { background: #35b85a; }
   .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  #log { height: 130px; overflow-y: auto; font-size: 0.7rem; line-height: 1.4; background: #0f0f1a;
+  #log { height: 110px; overflow-y: auto; font-size: 0.7rem; line-height: 1.4; background: #0f0f1a;
          border-radius: 6px; padding: 6px; font-family: monospace; }
   #log div { margin-bottom: 2px; }
-  .log-event { color: #ffd700; } .log-buy { color: #7fff7f; }
-  .log-rent { color: #ff8888; } .log-chaos { color: #ff66ff; font-weight: bold; }
+  .log-event { color: #ffd700; } .log-buy { color: #7fff7f; } .log-rent { color: #ff8888; }
   #event-banner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
                   background: linear-gradient(135deg, #e94560, #7a1fa2); padding: 24px 40px;
                   border-radius: 16px; font-size: 1.3rem; font-weight: bold; text-align: center;
-                  box-shadow: 0 0 60px rgba(233,69,96,0.8); z-index: 100; opacity: 0;
-                  pointer-events: none; transition: all 0.3s ease; max-width: 80vw; }
+                  box-shadow: 0 0 60px rgba(233,69,96,0.8); z-index: 100; opacity: 0; pointer-events: none;
+                  transition: 0.3s; max-width: 80vw; }
   #event-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   #dice-display { display: flex; gap: 10px; justify-content: center; margin: 6px 0; }
-  .die { width: 40px; height: 40px; background: #fff; color: #1a1a2e; border-radius: 8px;
+  .die { width: 42px; height: 42px; background: #fff; color: #1a1a2e; border-radius: 8px;
          display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
          font-weight: bold; box-shadow: 0 3px 0 #999; }
-  .die.rolling { animation: shake 0.3s infinite; }
+  .die.rolling { animation: shake 0.15s infinite; }
   @keyframes shake { 0% { transform: rotate(0); } 25% { transform: rotate(-15deg); }
                      75% { transform: rotate(15deg); } 100% { transform: rotate(0); } }
   .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
                    justify-content: center; align-items: center; z-index: 200; }
   .modal-overlay.show { display: flex; }
-  .modal { background: #16213e; border-radius: 14px; padding: 20px; max-width: 420px; width: 90%;
-           border: 2px solid #ffd700; }
+  .modal { background: #16213e; border-radius: 14px; padding: 20px; max-width: 460px; width: 90%;
+           border: 2px solid #ffd700; max-height: 80vh; overflow-y: auto; }
   .modal h3 { color: #ffd700; margin-bottom: 10px; }
   .modal p { font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; }
   .modal .btn-row { justify-content: flex-end; }
+  #my-props { max-height: 150px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .prop-item { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; padding: 4px 6px;
+               border-radius: 6px; background: #1f2b4a; cursor: pointer; }
+  .prop-item:hover { background: #2a3a6a; }
+  .prop-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .prop-item .prop-price { margin-left: auto; color: #ffd700; }
+  select { background: #0f0f1a; color: #eee; border: 1px solid #2a2a4a; border-radius: 6px;
+           padding: 4px; font-size: 0.75rem; }
   @media (max-width: 900px) {
     #game { grid-template-columns: 1fr; }
     #board { max-width: 95vw; margin: 0 auto; }
-    .cell { font-size: 0.45rem; }
   }
 </style>
 </head>
@@ -106,14 +102,13 @@
   <input id="name-input" placeholder="Ваше имя" maxlength="16">
   <button id="create-btn">Создать комнату</button>
   <div style="margin: 8px 0; color:#aaa; font-size:0.8rem;">— или —</div>
-  <input id="code-input" placeholder="Код комнаты (например ABC)" maxlength="3"
+  <input id="code-input" placeholder="Код комнаты" maxlength="3"
          style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-size:1.1rem;">
   <button id="join-btn" class="secondary">Присоединиться</button>
   <div id="lobby-status" style="margin-top:12px; font-size:0.8rem; color:#ff8888;"></div>
   <div id="room-info" style="display:none;">
     <div style="font-size:0.8rem; color:#aaa;">Код комнаты:</div>
     <div id="room-code"></div>
-    <button id="copy-btn" class="secondary" style="margin-bottom:10px;">📋 Копировать код / ссылку</button>
     <div class="lobby-players" id="lobby-players"></div>
     <button id="start-btn" class="green" style="display:none;">Начать игру</button>
   </div>
@@ -129,8 +124,10 @@
       <div class="btn-row">
         <button id="roll-btn">🎲 Бросить</button>
         <button id="end-btn" class="secondary" disabled>Завершить ход</button>
+        <button id="trade-btn" class="secondary">🔄 Обмен</button>
       </div>
     </div>
+    <div class="panel"><h2>Моя недвижимость</h2><div id="my-props"></div></div>
     <div class="panel"><h2>События</h2><div id="log"></div></div>
   </div>
 </div>
@@ -140,123 +137,85 @@
 
 <script>
 const socket = io();
-let myName = '';
-let roomCode = '';
-let isHost = false;
-let players = [];
-let currentPlayer = 0;
-let myIndex = -1;
+let myName = '', roomCode = '', isHost = false;
+let players = [], currentPlayer = 0, myIndex = -1;
+let diceRolled = false;
 
 const COLORS = { brown:'#8B4513', lightblue:'#87CEEB', pink:'#FF69B4', orange:'#FFA500',
                  red:'#FF4444', yellow:'#FFD700', green:'#2E8B57', darkblue:'#00008B' };
 const CELLS = [
   { type:'go', name:'СТАРТ', corner:true },
-  { type:'prop', name:'Королевская ул.', group:'brown', price:60, rent:[2,10,30,90,160,250], house:50 },
+  { type:'prop', name:'Королевская ул.', group:'brown', price:60, rent:[2,10,30,90,160,250] },
   { type:'event', name:'Событие' },
-  { type:'prop', name:'Малая ул.', group:'brown', price:60, rent:[4,20,60,180,320,450], house:50 },
+  { type:'prop', name:'Малая ул.', group:'brown', price:60, rent:[4,20,60,180,320,450] },
   { type:'tax', name:'Налог 200', tax:200 },
   { type:'rail', name:'Ж/Д №1', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Площадь Света', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
+  { type:'prop', name:'Площадь Света', group:'lightblue', price:100, rent:[6,30,90,270,400,550] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Надежды', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
-  { type:'prop', name:'Ул. Радости', group:'lightblue', price:120, rent:[8,40,100,300,450,600], house:50 },
+  { type:'prop', name:'Ул. Надежды', group:'lightblue', price:100, rent:[6,30,90,270,400,550] },
+  { type:'prop', name:'Ул. Радости', group:'lightblue', price:120, rent:[8,40,100,300,450,600] },
   { type:'jail', name:'ТЮРЬМА', corner:true },
-  { type:'prop', name:'Ул. Звёзд', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
+  { type:'prop', name:'Ул. Звёзд', group:'pink', price:140, rent:[10,50,150,450,625,750] },
   { type:'util', name:'Электросеть', price:150 },
-  { type:'prop', name:'Ул. Мечты', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
-  { type:'prop', name:'Ул. Удачи', group:'pink', price:160, rent:[12,60,180,500,700,900], house:100 },
+  { type:'prop', name:'Ул. Мечты', group:'pink', price:140, rent:[10,50,150,450,625,750] },
+  { type:'prop', name:'Ул. Удачи', group:'pink', price:160, rent:[12,60,180,500,700,900] },
   { type:'rail', name:'Ж/Д №2', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Ул. Огня', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
+  { type:'prop', name:'Ул. Огня', group:'orange', price:180, rent:[14,70,200,550,750,950] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Воды', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
-  { type:'prop', name:'Ул. Земли', group:'orange', price:200, rent:[16,80,220,600,800,1000], house:100 },
+  { type:'prop', name:'Ул. Воды', group:'orange', price:180, rent:[14,70,200,550,750,950] },
+  { type:'prop', name:'Ул. Земли', group:'orange', price:200, rent:[16,80,220,600,800,1000] },
   { type:'free', name:'ПАРКОВКА', corner:true },
-  { type:'prop', name:'Ул. Рассвета', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
+  { type:'prop', name:'Ул. Рассвета', group:'red', price:220, rent:[18,90,250,700,875,1050] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Заката', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
-  { type:'prop', name:'Ул. Богатства', group:'red', price:240, rent:[20,100,300,750,925,1100], house:150 },
+  { type:'prop', name:'Ул. Заката', group:'red', price:220, rent:[18,90,250,700,875,1050] },
+  { type:'prop', name:'Ул. Богатства', group:'red', price:240, rent:[20,100,300,750,925,1100] },
   { type:'rail', name:'Ж/Д №3', price:200, rent:[25,50,100,200] },
-  { type:'prop', name:'Ул. Солнца', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
-  { type:'prop', name:'Ул. Луны', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
+  { type:'prop', name:'Ул. Солнца', group:'yellow', price:260, rent:[22,110,330,800,975,1150] },
+  { type:'prop', name:'Ул. Луны', group:'yellow', price:260, rent:[22,110,330,800,975,1150] },
   { type:'util', name:'Водопровод', price:150 },
-  { type:'prop', name:'Ул. Космоса', group:'yellow', price:280, rent:[24,120,360,850,1025,1200], house:150 },
+  { type:'prop', name:'Ул. Космоса', group:'yellow', price:280, rent:[24,120,360,850,1025,1200] },
   { type:'gotojail', name:'В ТЮРЬМУ', corner:true },
-  { type:'prop', name:'Ул. Гор', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
-  { type:'prop', name:'Ул. Океана', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
+  { type:'prop', name:'Ул. Гор', group:'green', price:300, rent:[26,130,390,900,1100,1275] },
+  { type:'prop', name:'Ул. Океана', group:'green', price:300, rent:[26,130,390,900,1100,1275] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Леса', group:'green', price:320, rent:[28,150,450,1000,1200,1400], house:200 },
+  { type:'prop', name:'Ул. Леса', group:'green', price:320, rent:[28,150,450,1000,1200,1400] },
   { type:'rail', name:'Ж/Д №4', price:200, rent:[25,50,100,200] },
   { type:'chance', name:'Шанс' },
-  { type:'prop', name:'Ул. Империи', group:'darkblue', price:350, rent:[35,175,500,1100,1300,1500], house:200 },
+  { type:'prop', name:'Ул. Империи', group:'darkblue', price:350, rent:[35,175,500,1100,1300,1500] },
   { type:'tax', name:'Налог 100', tax:100 },
-  { type:'prop', name:'Ул. Короны', group:'darkblue', price:400, rent:[50,200,600,1400,1700,2000], house:200 },
+  { type:'prop', name:'Ул. Короны', group:'darkblue', price:400, rent:[50,200,600,1400,1700,2000] },
 ];
 
-const urlParams = new URLSearchParams(location.search);
-const autoRoom = urlParams.get('room');
-if (autoRoom) document.getElementById('code-input').value = autoRoom.toUpperCase();
-
+// ===== ЛОББИ =====
 document.getElementById('create-btn').onclick = () => {
   myName = document.getElementById('name-input').value.trim() || 'Игрок';
   socket.emit('createRoom', myName);
 };
-
 document.getElementById('join-btn').onclick = () => {
   myName = document.getElementById('name-input').value.trim() || 'Игрок';
   const code = document.getElementById('code-input').value.trim().toUpperCase();
-  if (!/^[A-Z0-9]{3}$/.test(code)) {
-    document.getElementById('lobby-status').textContent = 'Код — 3 символа (буквы/цифры)';
-    return;
-  }
+  if (!/^[A-Z0-9]{3}$/.test(code)) { document.getElementById('lobby-status').textContent = 'Код — 3 символа'; return; }
   socket.emit('joinRoom', { code, playerName: myName });
 };
-
-document.getElementById('code-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') document.getElementById('join-btn').click();
-});
-document.getElementById('name-input').addEventListener('keydown', e => {
-  if (e.key === 'Enter') {
-    const code = document.getElementById('code-input').value.trim();
-    if (code) document.getElementById('join-btn').click();
-    else document.getElementById('create-btn').click();
-  }
-});
-
 document.getElementById('start-btn').onclick = () => socket.emit('startGame', roomCode);
-
-document.getElementById('copy-btn').onclick = async () => {
-  const link = `${location.origin}${location.pathname}?room=${roomCode}`;
-  try {
-    await navigator.clipboard.writeText(link);
-    document.getElementById('copy-btn').textContent = '✅ Скопировано!';
-    setTimeout(() => document.getElementById('copy-btn').textContent = '📋 Копировать код / ссылку', 1500);
-  } catch {
-    prompt('Скопируйте ссылку вручную:', link);
-  }
-};
 
 socket.on('roomCreated', ({ code, players: pl }) => {
   roomCode = code; isHost = true;
   document.getElementById('room-info').style.display = 'block';
   document.getElementById('room-code').textContent = code;
   document.getElementById('start-btn').style.display = 'block';
-  updateLobbyPlayers(pl);
+  updateLobby(pl);
 });
-socket.on('playersUpdate', (pl) => updateLobbyPlayers(pl));
-socket.on('errorMsg', (msg) => document.getElementById('lobby-status').textContent = msg);
-
-function updateLobbyPlayers(pl) {
-  const el = document.getElementById('lobby-players');
-  el.innerHTML = pl.map(p => `<div>🟢 ${p.name}</div>`).join('');
+socket.on('playersUpdate', updateLobby);
+socket.on('errorMsg', (m) => document.getElementById('lobby-status').textContent = m);
+function updateLobby(pl) {
+  document.getElementById('lobby-players').innerHTML = pl.map(p => `<div>🟢 ${p.name}</div>`).join('');
   if (isHost) document.getElementById('start-btn').disabled = pl.length < 2;
-  else document.getElementById('start-btn').style.display = 'none';
 }
 
 socket.on('gameStarted', (pl) => {
-  players = pl.map(p => ({
-    id: p.id, name: p.name, color: p.color,
-    money: 1500, pos: 0, properties: [], inJail: false, jailTurns: 0, bankrupt: false,
-  }));
+  players = pl.map(p => ({ id:p.id, name:p.name, color:p.color, money:1500, pos:0,
+    properties:[], inJail:false, jailTurns:0, bankrupt:false }));
   myIndex = players.findIndex(p => p.id === socket.id);
   currentPlayer = 0;
   document.getElementById('lobby').style.display = 'none';
@@ -266,20 +225,19 @@ socket.on('gameStarted', (pl) => {
   log('Игра началась!', 'event');
 });
 
+// ===== СИНХРОНИЗАЦИЯ =====
 socket.on('gameAction', (action) => applyAction(action));
-function sendAction(action) { socket.emit('gameAction', { code: roomCode, action }); }
+function sendAction(a) { socket.emit('gameAction', { code: roomCode, action: a }); }
 
-function applyAction(a) {
+async function applyAction(a) {
   if (a.type === 'roll') {
     const p = players[a.playerIdx];
     const total = a.d1 + a.d2;
     log(`${p.name} бросает ${a.d1}+${a.d2}=${total}`, 'event');
-    document.getElementById('die1').textContent = a.d1;
-    document.getElementById('die2').textContent = a.d2;
-    const oldPos = p.pos;
-    p.pos = (p.pos + total) % 40;
-    if (p.pos < oldPos) { p.money += 200; log(`${p.name} +$200 за СТАРТ`, 'buy'); }
+    await animateDice(a.d1, a.d2);
+    await animateMove(p, total);
     handleCellSync(p, CELLS[p.pos]);
+    diceRolled = true;
     renderAll();
   } else if (a.type === 'buy') {
     const p = players[a.playerIdx];
@@ -293,8 +251,10 @@ function applyAction(a) {
     renderAll();
   } else if (a.type === 'skip') {
     log(`${players[a.playerIdx].name} пропускает покупку`, 'event');
+    renderAll();
   } else if (a.type === 'endTurn') {
     currentPlayer = (currentPlayer + 1) % players.length;
+    diceRolled = false;
     renderAll();
   } else if (a.type === 'payRent') {
     const payer = players[a.playerIdx];
@@ -303,6 +263,50 @@ function applyAction(a) {
     owner.money += a.amount;
     log(`${payer.name} платит аренду $${a.amount} → ${owner.name}`, 'rent');
     renderAll();
+  } else if (a.type === 'event') {
+    const p = players[a.playerIdx];
+    p.money += a.delta;
+    log(`${p.name}: ${a.text} (${a.delta > 0 ? '+' : ''}${a.delta})`, 'event');
+    showBanner(a.text + ` ${a.delta > 0 ? '+' : ''}$${a.delta}`);
+    renderAll();
+  } else if (a.type === 'trade') {
+    // обмен или выкуп клеток
+    const from = players[a.fromIdx];
+    const to = players[a.toIdx];
+    const cell = CELLS[a.cellIdx];
+    if (cell.owner === from.id) {
+      from.money += a.price;
+      to.money -= a.price;
+      cell.owner = to.id;
+      from.properties = from.properties.filter(i => i !== a.cellIdx);
+      to.properties.push(a.cellIdx);
+      log(`${to.name} выкупает ${cell.name} у ${from.name} за $${a.price}`, 'buy');
+      showBanner(`Сделка: ${cell.name} → ${to.name}`, 1500);
+    }
+    renderAll();
+  }
+}
+
+// ===== АНИМАЦИИ =====
+async function animateDice(d1, d2) {
+  const die1 = document.getElementById('die1');
+  const die2 = document.getElementById('die2');
+  die1.classList.add('rolling'); die2.classList.add('rolling');
+  for (let i = 0; i < 10; i++) {
+    die1.textContent = Math.floor(Math.random()*6)+1;
+    die2.textContent = Math.floor(Math.random()*6)+1;
+    await new Promise(r => setTimeout(r, 70));
+  }
+  die1.textContent = d1; die2.textContent = d2;
+  die1.classList.remove('rolling'); die2.classList.remove('rolling');
+}
+
+async function animateMove(p, steps) {
+  for (let i = 0; i < steps; i++) {
+    p.pos = (p.pos + 1) % 40;
+    if (p.pos === 0) { p.money += 200; log(`${p.name} +$200 за СТАРТ`, 'buy'); }
+    renderTokens();
+    await new Promise(r => setTimeout(r, 110));
   }
 }
 
@@ -336,6 +340,7 @@ function handleCellSync(p, cell) {
   }
 }
 
+// ===== РЕНДЕР =====
 function buildBoard() {
   const board = document.getElementById('board');
   board.innerHTML = '';
@@ -361,10 +366,7 @@ function buildBoard() {
 }
 
 function renderTokens() {
-  for (let i = 0; i < 40; i++) {
-    const el = document.getElementById('tokens-' + i);
-    if (el) el.innerHTML = '';
-  }
+  for (let i = 0; i < 40; i++) { const el = document.getElementById('tokens-' + i); if (el) el.innerHTML = ''; }
   players.forEach((p, idx) => {
     if (p.bankrupt) return;
     const el = document.getElementById('tokens-' + p.pos);
@@ -382,8 +384,7 @@ function renderOwnership() {
   CELLS.forEach((cell, i) => {
     const el = document.getElementById('cell-' + i);
     if (!el) return;
-    const oldOwner = el.querySelector('.owner-tag');
-    if (oldOwner) oldOwner.remove();
+    const old = el.querySelector('.owner-tag'); if (old) old.remove();
     if (cell.owner !== undefined) {
       const p = players.find(pl => pl.id === cell.owner);
       if (p && !p.bankrupt) {
@@ -413,7 +414,28 @@ function renderPlayers() {
   });
 }
 
-function renderAll() { renderTokens(); renderOwnership(); renderPlayers(); updateButtons(); }
+function renderMyProps() {
+  const el = document.getElementById('my-props');
+  const me = players[myIndex];
+  if (!me || me.properties.length === 0) { el.innerHTML = '<div style="font-size:0.7rem;color:#888;">Пока нет</div>'; return; }
+  el.innerHTML = me.properties.map(idx => {
+    const c = CELLS[idx];
+    return `<div class="prop-item" onclick="showPropInfo(${idx})">
+      <div class="prop-color" style="background:${c.group ? COLORS[c.group] : '#888'}"></div>
+      <span>${c.name}</span>
+      <span class="prop-price">$${c.price || '—'}</span>
+    </div>`;
+  }).join('');
+}
+
+window.showPropInfo = (idx) => {
+  const c = CELLS[idx];
+  const rent = c.rent ? c.rent[0] : (c.type === 'rail' ? 25 : 10);
+  showModal(c.name, `Цена: $${c.price || '—'}<br>Аренда: $${rent}<br>Группа: ${c.group || '—'}`,
+    [{ label:'Закрыть', value:'ok', cls:'secondary' }]);
+};
+
+function renderAll() { renderTokens(); renderOwnership(); renderPlayers(); renderMyProps(); updateButtons(); }
 
 function log(msg, cls='') {
   const logEl = document.getElementById('log');
@@ -425,41 +447,49 @@ function log(msg, cls='') {
 }
 
 function updateButtons() {
-  const rollBtn = document.getElementById('roll-btn');
-  const endBtn = document.getElementById('end-btn');
   const isMyTurn = currentPlayer === myIndex;
-  rollBtn.disabled = !isMyTurn;
-  endBtn.disabled = !isMyTurn;
+  document.getElementById('roll-btn').disabled = !isMyTurn || diceRolled;
+  document.getElementById('end-btn').disabled = !isMyTurn || !diceRolled;
 }
 
 document.getElementById('roll-btn').onclick = () => {
-  if (currentPlayer !== myIndex) return;
+  if (currentPlayer !== myIndex || diceRolled) return;
   const d1 = Math.floor(Math.random()*6)+1;
   const d2 = Math.floor(Math.random()*6)+1;
   sendAction({ type:'roll', playerIdx: currentPlayer, d1, d2 });
 };
 
 document.getElementById('end-btn').onclick = () => {
-  if (currentPlayer !== myIndex) return;
+  if (currentPlayer !== myIndex || !diceRolled) return;
   sendAction({ type:'endTurn', playerIdx: currentPlayer });
 };
 
-function showModal(title, text, buttons) {
-  return new Promise(resolve => {
-    const overlay = document.getElementById('modal-overlay');
-    const content = document.getElementById('modal-content');
-    content.innerHTML = `<h3>${title}</h3><p>${text}</p><div class="btn-row" id="modal-btns"></div>`;
-    const btnRow = content.querySelector('#modal-btns');
-    buttons.forEach(btn => {
-      const b = document.createElement('button');
-      b.textContent = btn.label;
-      if (btn.cls) b.className = btn.cls;
-      b.onclick = () => { overlay.classList.remove('show'); resolve(btn.value); };
-      btnRow.appendChild(b);
-    });
-    overlay.classList.add('show');
-  });
-}
-</script>
-</body>
-</html>
+// ===== ОБМЕН / ВЫКУП =====
+document.getElementById('trade-btn').onclick = () => openTradeModal();
+
+function openTradeModal() {
+  const me = players[myIndex];
+  const others = players.filter((p, i) => i !== myIndex && !p.bankrupt);
+  if (!me || me.properties.length === 0) { showBanner('У вас нет недвижимости для обмена', 1500); return; }
+  if (others.length === 0) return;
+
+  let html = `<h3>Выкуп / обмен</h3>`;
+  html += `<p>Выберите свою клетку и игрока, которому хотите её продать:</p>`;
+  html += `<select id="trade-cell">${me.properties.map(idx => `<option value="${idx}">${CELLS[idx].name}</option>`).join('')}</select><br><br>`;
+  html += `<select id="trade-player">${others.map((p, i) => `<option value="${players.indexOf(p)}">${p.name}</option>`).join('')}</select><br><br>`;
+  html += `<input id="trade-price" type="number" placeholder="Цена" value="100" style="width:100%;padding:8px;border-radius:8px;border:1px solid #2a2a4a;background:#0f0f1a;color:#eee;margin-bottom:10px;">`;
+  html += `<div class="btn-row"><button class="green" id="trade-confirm">Продать</button><button class="secondary" id="trade-cancel">Отмена</button></div>`;
+
+  const content = document.getElementById('modal-content');
+  content.innerHTML = html;
+  document.getElementById('modal-overlay').classList.add('show');
+
+  document.getElementById('trade-cancel').onclick = () => document.getElementById('modal-overlay').classList.remove('show');
+  document.getElementById('trade-confirm').onclick = () => {
+    const cellIdx = parseInt(document.getElementById('trade-cell').value);
+    const toIdx = parseInt(document.getElementById('trade-player').value);
+    const price = parseInt(document.getElementById('trade-price').value) || 0;
+    const to = players[toIdx];
+    if (to.money < price) { showBanner('У игрока не хватает денег', 1500); return; }
+    document.getElementById('modal-overlay').classList.remove('show');
+    sendAction({ type:'trade', fromIdx: myIndex, toIdx, cellIdx,
