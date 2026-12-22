@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Монополия Онлайн</title>
+<script src="/socket.io/socket.io.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #1a1a2e; color: #eee;
+         display: flex; justify-content: center; align-items: center; min-height: 100vh;
+         padding: 10px; user-select: none; }
+  #lobby { max-width: 420px; width: 100%; background: #16213e; border-radius: 14px;
+           padding: 24px; border: 1px solid #2a2a4a; text-align: center; }
+  #lobby h1 { color: #ffd700; margin-bottom: 16px; font-size: 1.4rem; }
+  #lobby input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #2a2a4a;
+                 background: #0f0f1a; color: #eee; margin-bottom: 10px; font-size: 0.9rem; }
+  #lobby button { width: 100%; margin-bottom: 8px; padding: 10px; font-size: 0.9rem; }
+  #room-code { font-size: 2.4rem; color: #ffd700; letter-spacing: 8px; margin: 10px 0;
+               font-weight: bold; }
+  .lobby-players { text-align: left; margin: 12px 0; font-size: 0.85rem; }
+  .lobby-players div { padding: 4px 0; }
+  #game { display: none; grid-template-columns: 1fr 340px; gap: 16px; max-width: 1400px; width: 100%; }
+  #board { display: grid; grid-template-columns: repeat(11, 1fr); grid-template-rows: repeat(11, 1fr);
+           gap: 3px; aspect-ratio: 1; background: #0f0f1a; padding: 6px; border-radius: 12px;
+           box-shadow: 0 0 40px rgba(0,0,0,0.6); }
+  .cell { background: #16213e; border-radius: 6px; padding: 3px; font-size: 0.62rem;
+          display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+          text-align: center; position: relative; cursor: pointer; transition: transform 0.1s;
+          overflow: hidden; border: 1px solid #2a2a4a; }
+  .cell:hover { transform: scale(1.04); z-index: 5; box-shadow: 0 0 12px rgba(255,255,255,0.3); }
+  .cell.corner { background: #1f1f3a; font-weight: bold; }
+  .cell .name { font-weight: 600; line-height: 1.1; word-break: break-word; }
+  .cell .price { font-size: 0.55rem; color: #ffd700; }
+  .cell .bar { width: 100%; height: 5px; border-radius: 3px; margin-top: 2px; }
+  .cell .owner-tag { position: absolute; top: 2px; right: 2px; width: 12px; height: 12px;
+                     border-radius: 50%; border: 1px solid #fff; }
+  .cell .houses { position: absolute; bottom: 2px; left: 2px; display: flex; gap: 1px; }
+  .cell .house { width: 5px; height: 5px; background: #0f0; border-radius: 1px; }
+  .cell .house.hotel { background: #f00; width: 8px; }
+  .tokens { position: absolute; inset: 0; display: flex; flex-wrap: wrap; justify-content: center;
+            align-items: center; gap: 2px; pointer-events: none; z-index: 3; }
+  .token { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff;
+           box-shadow: 0 0 6px currentColor; font-size: 0.5rem; display: flex; align-items: center;
+           justify-content: center; color: #000; font-weight: bold; }
+  #sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: #16213e; border-radius: 10px; padding: 12px; border: 1px solid #2a2a4a; }
+  .panel h2 { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; color: #ffd700;
+              margin-bottom: 8px; }
+  .players-list { display: flex; flex-direction: column; gap: 6px; }
+  .player-card { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 8px;
+                 background: #1f2b4a; border-left: 4px solid transparent; transition: all 0.2s; }
+  .player-card.active { border-left-color: #ffd700; background: #2a3a6a;
+                        box-shadow: 0 0 12px rgba(255,215,0,0.3); }
+  .player-card.bankrupt { opacity: 0.4; text-decoration: line-through; }
+  .player-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; flex-shrink: 0; }
+  .player-info { flex: 1; font-size: 0.75rem; }
+  .player-info .money { color: #7fff7f; font-weight: bold; }
+  .player-info .props { color: #aaa; font-size: 0.65rem; }
+  button { background: #e94560; color: #fff; border: none; padding: 8px 14px; border-radius: 8px;
+           cursor: pointer; font-weight: 600; font-size: 0.8rem; transition: background 0.15s, transform 0.1s; }
+  button:hover:not(:disabled) { background: #ff5a75; transform: translateY(-1px); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  button.secondary { background: #3a4a7a; }
+  button.secondary:hover:not(:disabled) { background: #4a5a9a; }
+  button.green { background: #2a9d4a; }
+  button.green:hover:not(:disabled) { background: #35b85a; }
+  .btn-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  #log { height: 130px; overflow-y: auto; font-size: 0.7rem; line-height: 1.4; background: #0f0f1a;
+         border-radius: 6px; padding: 6px; font-family: monospace; }
+  #log div { margin-bottom: 2px; }
+  .log-event { color: #ffd700; } .log-buy { color: #7fff7f; }
+  .log-rent { color: #ff8888; } .log-chaos { color: #ff66ff; font-weight: bold; }
+  #event-banner { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8);
+                  background: linear-gradient(135deg, #e94560, #7a1fa2); padding: 24px 40px;
+                  border-radius: 16px; font-size: 1.3rem; font-weight: bold; text-align: center;
+                  box-shadow: 0 0 60px rgba(233,69,96,0.8); z-index: 100; opacity: 0;
+                  pointer-events: none; transition: all 0.3s ease; max-width: 80vw; }
+  #event-banner.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  #dice-display { display: flex; gap: 10px; justify-content: center; margin: 6px 0; }
+  .die { width: 40px; height: 40px; background: #fff; color: #1a1a2e; border-radius: 8px;
+         display: flex; align-items: center; justify-content: center; font-size: 1.4rem;
+         font-weight: bold; box-shadow: 0 3px 0 #999; }
+  .die.rolling { animation: shake 0.3s infinite; }
+  @keyframes shake { 0% { transform: rotate(0); } 25% { transform: rotate(-15deg); }
+                     75% { transform: rotate(15deg); } 100% { transform: rotate(0); } }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none;
+                   justify-content: center; align-items: center; z-index: 200; }
+  .modal-overlay.show { display: flex; }
+  .modal { background: #16213e; border-radius: 14px; padding: 20px; max-width: 420px; width: 90%;
+           border: 2px solid #ffd700; }
+  .modal h3 { color: #ffd700; margin-bottom: 10px; }
+  .modal p { font-size: 0.85rem; margin-bottom: 14px; line-height: 1.5; }
+  .modal .btn-row { justify-content: flex-end; }
+  @media (max-width: 900px) {
+    #game { grid-template-columns: 1fr; }
+    #board { max-width: 95vw; margin: 0 auto; }
+    .cell { font-size: 0.45rem; }
+  }
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <h1>🎲 Монополия Онлайн</h1>
+  <input id="name-input" placeholder="Ваше имя" maxlength="16">
+  <button id="create-btn">Создать комнату</button>
+  <div style="margin: 8px 0; color:#aaa; font-size:0.8rem;">— или —</div>
+  <input id="code-input" placeholder="Код комнаты (например ABC)" maxlength="3"
+         style="text-transform:uppercase; letter-spacing:4px; text-align:center; font-size:1.1rem;">
+  <button id="join-btn" class="secondary">Присоединиться</button>
+  <div id="lobby-status" style="margin-top:12px; font-size:0.8rem; color:#ff8888;"></div>
+  <div id="room-info" style="display:none;">
+    <div style="font-size:0.8rem; color:#aaa;">Код комнаты:</div>
+    <div id="room-code"></div>
+    <button id="copy-btn" class="secondary" style="margin-bottom:10px;">📋 Копировать код / ссылку</button>
+    <div class="lobby-players" id="lobby-players"></div>
+    <button id="start-btn" class="green" style="display:none;">Начать игру</button>
+  </div>
+</div>
+
+<div id="game">
+  <div id="board"></div>
+  <div id="sidebar">
+    <div class="panel"><h2>Игроки</h2><div class="players-list" id="players-list"></div></div>
+    <div class="panel">
+      <h2>Ход</h2>
+      <div id="dice-display"><div class="die" id="die1">?</div><div class="die" id="die2">?</div></div>
+      <div class="btn-row">
+        <button id="roll-btn">🎲 Бросить</button>
+        <button id="end-btn" class="secondary" disabled>Завершить ход</button>
+      </div>
+    </div>
+    <div class="panel"><h2>События</h2><div id="log"></div></div>
+  </div>
+</div>
+
+<div id="event-banner"></div>
+<div class="modal-overlay" id="modal-overlay"><div class="modal" id="modal-content"></div></div>
+
+<script>
+const socket = io();
+let myName = '';
+let roomCode = '';
+let isHost = false;
+let players = [];
+let currentPlayer = 0;
+let myIndex = -1;
+
+const COLORS = { brown:'#8B4513', lightblue:'#87CEEB', pink:'#FF69B4', orange:'#FFA500',
+                 red:'#FF4444', yellow:'#FFD700', green:'#2E8B57', darkblue:'#00008B' };
+const CELLS = [
+  { type:'go', name:'СТАРТ', corner:true },
+  { type:'prop', name:'Королевская ул.', group:'brown', price:60, rent:[2,10,30,90,160,250], house:50 },
+  { type:'event', name:'Событие' },
+  { type:'prop', name:'Малая ул.', group:'brown', price:60, rent:[4,20,60,180,320,450], house:50 },
+  { type:'tax', name:'Налог 200', tax:200 },
+  { type:'rail', name:'Ж/Д №1', price:200, rent:[25,50,100,200] },
+  { type:'prop', name:'Площадь Света', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
+  { type:'chance', name:'Шанс' },
+  { type:'prop', name:'Ул. Надежды', group:'lightblue', price:100, rent:[6,30,90,270,400,550], house:50 },
+  { type:'prop', name:'Ул. Радости', group:'lightblue', price:120, rent:[8,40,100,300,450,600], house:50 },
+  { type:'jail', name:'ТЮРЬМА', corner:true },
+  { type:'prop', name:'Ул. Звёзд', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
+  { type:'util', name:'Электросеть', price:150 },
+  { type:'prop', name:'Ул. Мечты', group:'pink', price:140, rent:[10,50,150,450,625,750], house:100 },
+  { type:'prop', name:'Ул. Удачи', group:'pink', price:160, rent:[12,60,180,500,700,900], house:100 },
+  { type:'rail', name:'Ж/Д №2', price:200, rent:[25,50,100,200] },
+  { type:'prop', name:'Ул. Огня', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
+  { type:'chance', name:'Шанс' },
+  { type:'prop', name:'Ул. Воды', group:'orange', price:180, rent:[14,70,200,550,750,950], house:100 },
+  { type:'prop', name:'Ул. Земли', group:'orange', price:200, rent:[16,80,220,600,800,1000], house:100 },
+  { type:'free', name:'ПАРКОВКА', corner:true },
+  { type:'prop', name:'Ул. Рассвета', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
+  { type:'chance', name:'Шанс' },
+  { type:'prop', name:'Ул. Заката', group:'red', price:220, rent:[18,90,250,700,875,1050], house:150 },
+  { type:'prop', name:'Ул. Богатства', group:'red', price:240, rent:[20,100,300,750,925,1100], house:150 },
+  { type:'rail', name:'Ж/Д №3', price:200, rent:[25,50,100,200] },
+  { type:'prop', name:'Ул. Солнца', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
+  { type:'prop', name:'Ул. Луны', group:'yellow', price:260, rent:[22,110,330,800,975,1150], house:150 },
+  { type:'util', name:'Водопровод', price:150 },
+  { type:'prop', name:'Ул. Космоса', group:'yellow', price:280, rent:[24,120,360,850,1025,1200], house:150 },
+  { type:'gotojail', name:'В ТЮРЬМУ', corner:true },
+  { type:'prop', name:'Ул. Гор', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
+  { type:'prop', name:'Ул. Океана', group:'green', price:300, rent:[26,130,390,900,1100,1275], house:200 },
+  { type:'chance', name:'Шанс' },
+  { type:'prop', name:'Ул. Леса', group:'green', price:320, rent:[28,150,450,1000,1200,1400], house:200 },
+  { type:'rail', name:'Ж/Д №4', price:200, rent:[25,50,100,200] },
+  { type:'chance', name:'Шанс' },
+  { type:'prop', name:'Ул. Империи', group:'darkblue', price:350, rent:[35,175,500,1100,1300,1500], house:200 },
+  { type:'tax', name:'Налог 100', tax:100 },
+  { type:'prop', name:'Ул. Короны', group:'darkblue', price:400, rent:[50,200,600,1400,1700,2000], house:200 },
+];
+
+const urlParams = new URLSearchParams(location.search);
+const autoRoom = urlParams.get('room');
+if (autoRoom) document.getElementById('code-input').value = autoRoom.toUpperCase();
+
+document.getElementById('create-btn').onclick = () => {
+  myName = document.getElementById('name-input').value.trim() || 'Игрок';
+  socket.emit('createRoom', myName);
+};
+
+document.getElementById('join-btn').onclick = () => {
+  myName = document.getElementById('name-input').value.trim() || 'Игрок';
+  const code = document.getElementById('code-input').value.trim().toUpperCase();
+  if (!/^[A-Z0-9]{3}$/.test(code)) {
+    document.getElementById('lobby-status').textContent = 'Код — 3 символа (буквы/цифры)';
+    return;
+  }
+  socket.emit('joinRoom', { code, playerName: myName });
+};
+
+document.getElementById('code-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('join-btn').click();
+});
+document.getElementById('name-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const code = document.getElementById('code-input').value.trim();
+    if (code) document.getElementById('join-btn').click();
+    else document.getElementById('create-btn').click();
+  }
+});
+
+document.getElementById('start-btn').onclick = () => socket.emit('startGame', roomCode);
+
+document.getElementById('copy-btn').onclick = async () => {
+  const link = `${location.origin}${location.pathname}?room=${roomCode}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    document.getElementById('copy-btn').textContent = '✅ Скопировано!';
+    setTimeout(() => document.getElementById('copy-btn').textContent = '📋 Копировать код / ссылку', 1500);
+  } catch {
+    prompt('Скопируйте ссылку вручную:', link);
+  }
+};
+
+socket.on('roomCreated', ({ code, players: pl }) => {
+  roomCode = code; isHost = true;
+  document.getElementById('room-info').style.display = 'block';
+  document.getElementById('room-code').textContent = code;
+  document.getElementById('start-btn').style.display = 'block';
+  updateLobbyPlayers(pl);
+});
+socket.on('playersUpdate', (pl) => updateLobbyPlayers(pl));
+socket.on('errorMsg', (msg) => document.getElementById('lobby-status').textContent = msg);
+
+function updateLobbyPlayers(pl) {
+  const el = document.getElementById('lobby-players');
+  el.innerHTML = pl.map(p => `<div>🟢 ${p.name}</div>`).join('');
+  if (isHost) document.getElementById('start-btn').disabled = pl.length < 2;
+  else document.getElementById('start-btn').style.display = 'none';
+}
+
+socket.on('gameStarted', (pl) => {
+  players = pl.map(p => ({
+    id: p.id, name: p.name, color: p.color,
+    money: 1500, pos: 0, properties: [], inJail: false, jailTurns: 0, bankrupt: false,
+  }));
+  myIndex = players.findIndex(p => p.id === socket.id);
+  currentPlayer = 0;
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('game').style.display = 'grid';
+  buildBoard();
+  renderAll();
+  log('Игра началась!', 'event');
+});
+
+socket.on('gameAction', (action) => applyAction(action));
+function sendAction(action) { socket.emit('gameAction', { code: roomCode, action }); }
+
+function applyAction(a) {
+  if (a.type === 'roll') {
+    const p = players[a.playerIdx];
+    const total = a.d1 + a.d2;
+    log(`${p.name} бросает ${a.d1}+${a.d2}=${total}`, 'event');
+    document.getElementById('die1').textContent = a.d1;
+    document.getElementById('die2').textContent = a.d2;
+    const oldPos = p.pos;
+    p.pos = (p.pos + total) % 40;
+    if (p.pos < oldPos) { p.money += 200; log(`${p.name} +$200 за СТАРТ`, 'buy'); }
+    handleCellSync(p, CELLS[p.pos]);
+    renderAll();
+  } else if (a.type === 'buy') {
+    const p = players[a.playerIdx];
+    const cell = CELLS[a.cellIdx];
+    if (p.money >= cell.price && cell.owner === undefined) {
+      p.money -= cell.price;
+      cell.owner = p.id;
+      p.properties.push(a.cellIdx);
+      log(`${p.name} покупает ${cell.name}`, 'buy');
+    }
+    renderAll();
+  } else if (a.type === 'skip') {
+    log(`${players[a.playerIdx].name} пропускает покупку`, 'event');
+  } else if (a.type === 'endTurn') {
+    currentPlayer = (currentPlayer + 1) % players.length;
+    renderAll();
+  } else if (a.type === 'payRent') {
+    const payer = players[a.playerIdx];
+    const owner = players[a.ownerIdx];
+    payer.money -= a.amount;
+    owner.money += a.amount;
+    log(`${payer.name} платит аренду $${a.amount} → ${owner.name}`, 'rent');
+    renderAll();
+  }
+}
+
+function handleCellSync(p, cell) {
+  const idx = CELLS.indexOf(cell);
+  if (cell.type === 'tax') {
+    p.money -= cell.tax;
+    log(`${p.name} платит налог $${cell.tax}`, 'rent');
+  } else if (cell.type === 'gotojail') {
+    p.pos = 10; p.inJail = true; p.jailTurns = 0;
+    log(`${p.name} в тюрьму!`, 'rent');
+  } else if (cell.type === 'prop' || cell.type === 'rail' || cell.type === 'util') {
+    if (cell.owner === undefined) {
+      if (p.id === socket.id) {
+        showModal('Покупка', `${cell.name} за $${cell.price}. Купить?`, [
+          { label:'Купить', value:'buy', cls:'green' },
+          { label:'Пропустить', value:'skip', cls:'secondary' }
+        ]).then(choice => {
+          sendAction(choice === 'buy'
+            ? { type:'buy', playerIdx: currentPlayer, cellIdx: idx }
+            : { type:'skip', playerIdx: currentPlayer });
+        });
+      }
+    } else if (cell.owner !== p.id) {
+      const owner = players.find(pl => pl.id === cell.owner);
+      if (owner && !owner.bankrupt) {
+        const rent = cell.rent ? cell.rent[0] : 25;
+        sendAction({ type:'payRent', playerIdx: currentPlayer, ownerIdx: players.indexOf(owner), amount: rent });
+      }
+    }
+  }
+}
+
+function buildBoard() {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+  const posMap = [];
+  for (let x = 10; x >= 0; x--) posMap.push({ x, y: 10 });
+  for (let y = 9; y >= 0; y--) posMap.push({ x: 0, y });
+  for (let x = 1; x <= 10; x++) posMap.push({ x, y: 0 });
+  for (let y = 1; y <= 9; y++) posMap.push({ x: 10, y });
+  CELLS.forEach((cell, i) => {
+    const div = document.createElement('div');
+    div.className = 'cell' + (cell.corner ? ' corner' : '');
+    div.id = 'cell-' + i;
+    const p = posMap[i];
+    div.style.gridColumn = p.x + 1;
+    div.style.gridRow = p.y + 1;
+    let html = `<div class="name">${cell.name}</div>`;
+    if (cell.price) html += `<div class="price">$${cell.price}</div>`;
+    if (cell.group) html += `<div class="bar" style="background:${COLORS[cell.group]}"></div>`;
+    html += `<div class="tokens" id="tokens-${i}"></div>`;
+    div.innerHTML = html;
+    board.appendChild(div);
+  });
+}
+
+function renderTokens() {
+  for (let i = 0; i < 40; i++) {
+    const el = document.getElementById('tokens-' + i);
+    if (el) el.innerHTML = '';
+  }
+  players.forEach((p, idx) => {
+    if (p.bankrupt) return;
+    const el = document.getElementById('tokens-' + p.pos);
+    if (el) {
+      const tok = document.createElement('div');
+      tok.className = 'token';
+      tok.style.background = p.color;
+      tok.textContent = idx + 1;
+      el.appendChild(tok);
+    }
+  });
+}
+
+function renderOwnership() {
+  CELLS.forEach((cell, i) => {
+    const el = document.getElementById('cell-' + i);
+    if (!el) return;
+    const oldOwner = el.querySelector('.owner-tag');
+    if (oldOwner) oldOwner.remove();
+    if (cell.owner !== undefined) {
+      const p = players.find(pl => pl.id === cell.owner);
+      if (p && !p.bankrupt) {
+        const tag = document.createElement('div');
+        tag.className = 'owner-tag';
+        tag.style.background = p.color;
+        el.appendChild(tag);
+      }
+    }
+  });
+}
+
+function renderPlayers() {
+  const list = document.getElementById('players-list');
+  list.innerHTML = '';
+  players.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'player-card' + (i === currentPlayer ? ' active' : '');
+    card.innerHTML = `
+      <div class="player-dot" style="background:${p.color}"></div>
+      <div class="player-info">
+        <div>${p.name}${p.id === socket.id ? ' (вы)' : ''}</div>
+        <div class="money">$${p.money}</div>
+        <div class="props">${p.properties.length} объектов</div>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function renderAll() { renderTokens(); renderOwnership(); renderPlayers(); updateButtons(); }
+
+function log(msg, cls='') {
+  const logEl = document.getElementById('log');
+  const div = document.createElement('div');
+  if (cls) div.className = 'log-' + cls;
+  div.textContent = msg;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+function updateButtons() {
+  const rollBtn = document.getElementById('roll-btn');
+  const endBtn = document.getElementById('end-btn');
+  const isMyTurn = currentPlayer === myIndex;
+  rollBtn.disabled = !isMyTurn;
+  endBtn.disabled = !isMyTurn;
+}
+
+document.getElementById('roll-btn').onclick = () => {
+  if (currentPlayer !== myIndex) return;
+  const d1 = Math.floor(Math.random()*6)+1;
+  const d2 = Math.floor(Math.random()*6)+1;
+  sendAction({ type:'roll', playerIdx: currentPlayer, d1, d2 });
+};
+
+document.getElementById('end-btn').onclick = () => {
+  if (currentPlayer !== myIndex) return;
+  sendAction({ type:'endTurn', playerIdx: currentPlayer });
+};
+
+function showModal(title, text, buttons) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById('modal-overlay');
+    const content = document.getElementById('modal-content');
+    content.innerHTML = `<h3>${title}</h3><p>${text}</p><div class="btn-row" id="modal-btns"></div>`;
+    const btnRow = content.querySelector('#modal-btns');
+    buttons.forEach(btn => {
+      const b = document.createElement('button');
+      b.textContent = btn.label;
+      if (btn.cls) b.className = btn.cls;
+      b.onclick = () => { overlay.classList.remove('show'); resolve(btn.value); };
+      btnRow.appendChild(b);
+    });
+    overlay.classList.add('show');
+  });
+}
+</script>
+</body>
+</html>
